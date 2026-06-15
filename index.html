@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Луїза Каренко — Telegram-боти та веб-інструменти</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0f;
+    --bg2: #141417;
+    --bg3: #1c1c21;
+    --border: #2a2a32;
+    --amber: #f59e0b;
+    --amber-dim: #92600a;
+    --amber-glow: rgba(245,158,11,0.12);
+    --text: #e8e8ed;
+    --text-muted: #6b6b7a;
+    --text-dim: #9999a8;
+    --radius: 12px;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    background: rgba(13,13,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--amber);
+    letter-spacing: 0.02em;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 40px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--amber);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--amber);
+  }
+  .hero h1 {
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+  }
+  .hero h1 span {
+    color: var(--amber);
+  }
+  .hero-desc {
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 580px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--amber);
+    color: #000;
+    padding: 14px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: opacity 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-ghost {
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px;
+    transition: border-color 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--amber); transform: translateY(-1px); }
+
+  /* STATS */
+  .stats {
+    border-top: 1px solid var(--border);
+    padding: 60px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+  }
+  .stat-num {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: -0.03em;
+    display: block;
+  }
+  .stat-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* SECTION */
+  section {
+    padding: 100px 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--amber);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 60px;
+  }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .project-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--amber), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover {
+    border-color: var(--amber-dim);
+    transform: translateY(-3px);
+  }
+  .project-card:hover::before { opacity: 1; }
+
+  .project-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--amber-glow);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+  .project-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+  .project-desc {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.65;
+    margin-bottom: 20px;
+  }
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+  .project-result {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--amber);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .project-result::before { content: '→'; }
+
+  /* STACK */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .stack-group {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .stack-group-title {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--amber);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .stack-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stack-item {
+    font-size: 14px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stack-item::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--amber);
+    flex-shrink: 0;
+  }
+
+  /* CONTACT */
+  .contact-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-box::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 50%; transform: translateX(-50%);
+    width: 300px; height: 150px;
+    background: radial-gradient(ellipse, var(--amber-glow), transparent 70%);
+    pointer-events: none;
+  }
+  .contact-box h2 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .contact-box p {
+    color: var(--text-dim);
+    font-size: 16px;
+    margin-bottom: 36px;
+  }
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0 40px;
+  }
+
+  @media (max-width: 700px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 20px 60px; }
+    .stats { grid-template-columns: 1fr 1fr; padding: 40px 20px; }
+    section { padding: 60px 20px; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .stack-grid { grid-template-columns: 1fr; }
+    .contact-box { padding: 40px 24px; }
+    .divider { margin: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">louisa.dev</div>
+  <div class="nav-links">
+    <a href="#projects">Проєкти</a>
+    <a href="#stack">Стек</a>
+    <a href="#contact">Контакти</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Telegram-розробник · Sales Tech</div>
+  <h1>Боти та інструменти,<br>що <span>реально продають</span></h1>
+  <p class="hero-desc">
+    Розробляю Telegram-боти, CRM-інтеграції та внутрішні веб-інструменти для відділів продажів. 
+    Від ідеї до деплою — без зайвих посередників.
+  </p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn-primary">Переглянути проєкти</a>
+    <a href="#contact" class="btn-ghost">Написати мені</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div>
+    <span class="stat-num">5+</span>
+    <div class="stat-label">запущених ботів та веб-інструментів</div>
+  </div>
+  <div>
+    <span class="stat-num">Node.js</span>
+    <div class="stat-label">основний стек розробки</div>
+  </div>
+  <div>
+    <span class="stat-num">Railway</span>
+    <div class="stat-label">деплой та інфраструктура</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Портфоліо</div>
+  <h2 class="section-title">Проєкти</h2>
+
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-icon">📦</div>
+      <div class="project-title">tg-parcel-bot</div>
+      <p class="project-desc">
+        Telegram-бот для відстеження посилок через Нову Пошту. Клієнти отримують push-сповіщення при зміні статусу, бачать вартість доставки та ETA — без жодного дзвінка в підтримку.
+      </p>
+      <div class="project-tags">
+        <span class="tag">Node.js</span>
+        <span class="tag">PostgreSQL</span>
+        <span class="tag">Railway</span>
+        <span class="tag">Nova Poshta API</span>
+        <span class="tag">Telegram Bot API</span>
+      </div>
+      <div class="project-result">Знижує навантаження на підтримку по статусах посилок</div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-icon">🎓</div>
+      <div class="project-title">ikorka-bot — навчання менеджерів</div>
+      <p class="project-desc">
+        Telegram-бот для тренінгу відділу продажів: квізи по продукту, рольові симуляції дзвінків, розбір заперечень. Вбудований AI-асистент на базі Llama 3 оцінює відповіді й дає фідбек.
+      </p>
+      <div class="project-tags">
+        <span class="tag">Node.js / TS</span>
+        <span class="tag">Groq AI</span>
+        <span class="tag">PostgreSQL</span>
+        <span class="tag">Railway</span>
+      </div>
+      <div class="project-result">Скорочує час адаптації нових менеджерів</div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-icon">✅</div>
+      <div class="project-title">QA-чекліст — система контролю дзвінків</div>
+      <p class="project-desc">
+        Веб-додаток для оцінки якості дзвінків менеджерів. PIN-доступ для різних ролей, збереження результатів у Supabase, статистика по кожному менеджеру.
+      </p>
+      <div class="project-tags">
+        <span class="tag">GitHub Pages</span>
+        <span class="tag">Supabase</span>
+        <span class="tag">Vanilla JS</span>
+      </div>
+      <div class="project-result">Замінює Excel-таблиці для QA-моніторингу</div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-icon">🐟</div>
+      <div class="project-title">Caviar Manager — веб-інструмент продажів</div>
+      <p class="project-desc">
+        Внутрішній веб-додаток для менеджерів: актуальні прайси по відділах (РЗПК, гарячий відділ, відмови), швидкий доступ до наборів і скриптів. Окремі вкладки під кожен відділ.
+      </p>
+      <div class="project-tags">
+        <span class="tag">GitHub Pages</span>
+        <span class="tag">HTML/CSS/JS</span>
+        <span class="tag">Mobile-first</span>
+      </div>
+      <div class="project-result">Менеджери не витрачають час на пошук прайсів під час дзвінка</div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- STACK -->
+<section id="stack">
+  <div class="section-label">Технології</div>
+  <h2 class="section-title">Стек</h2>
+
+  <div class="stack-grid">
+    <div class="stack-group">
+      <div class="stack-group-title">Backend / Боти</div>
+      <div class="stack-items">
+        <div class="stack-item">Node.js / TypeScript</div>
+        <div class="stack-item">Telegram Bot API</div>
+        <div class="stack-item">Grammy / Telegraf</div>
+        <div class="stack-item">PostgreSQL</div>
+        <div class="stack-item">REST API інтеграції</div>
+      </div>
+    </div>
+    <div class="stack-group">
+      <div class="stack-group-title">Інфраструктура</div>
+      <div class="stack-items">
+        <div class="stack-item">Railway (деплой)</div>
+        <div class="stack-item">GitHub / GitHub Pages</div>
+        <div class="stack-item">Supabase</div>
+        <div class="stack-item">Nova Poshta API</div>
+        <div class="stack-item">Vapi.ai (голос)</div>
+      </div>
+    </div>
+    <div class="stack-group">
+      <div class="stack-group-title">AI / Продажі</div>
+      <div class="stack-items">
+        <div class="stack-item">Groq / Llama 3</div>
+        <div class="stack-item">Claude API</div>
+        <div class="stack-item">ElevenLabs TTS</div>
+        <div class="stack-item">Odoo CRM</div>
+        <div class="stack-item">Скрипти продажів</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-box">
+    <div class="section-label" style="margin-bottom:20px">Контакти</div>
+    <h2>Маєш завдання?</h2>
+    <p>Розробка Telegram-ботів, CRM-інтеграції, внутрішні інструменти для відділу продажів — пишіть, обговоримо.</p>
+    <div class="contact-links">
+      <a href="https://t.me/yourusername" class="btn-primary">Telegram</a>
+      <a href="mailto:your@email.com" class="btn-ghost">Email</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2025 — Луїза Каренко &nbsp;·&nbsp; Telegram-боти та sales-інструменти
+</footer>
+
+</body>
+</html>
